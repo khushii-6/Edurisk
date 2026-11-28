@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduRisk | Academic Intelligence</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">E</div><div><h2>EduRisk</h2><span>Academic Intelligence</span></div></div>
+  <div class="nav-label">MENU</div>
+  <nav>
+    <a href="#dashboard" class="nav-item active"><span>▦</span> Dashboard</a>
+    <a href="#prediction" class="nav-item"><span>✦</span> Risk Prediction</a>
+    <a href="#students" class="nav-item"><span>♙</span> Student Records</a>
+    <a href="#insights" class="nav-item"><span>◈</span> Insights</a>
+    <a href="#metrics" class="nav-item"><span>⌁</span> Model Evaluation</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="help-card"><div class="help-icon">💡</div><h3>Early support matters</h3><p>Use academic indicators to identify where supportive check-ins may help.</p></div>
+    <div class="profile"><div class="avatar">AD</div><div><strong>Administrator</strong><small>Academic Dashboard</small></div></div>
+  </div>
+</aside>
+<main class="main-content">
+<header class="topbar"><div><div class="breadcrumb">Workspace / <span>Dashboard</span></div><h1>Dashboard Overview</h1><p class="subtitle">Monitor academic indicators and identify students who may benefit from support.</p></div><div class="topbar-right"><div class="date-chip">📅 <span id="currentDate"></span></div><div class="notification">♧</div></div></header>
+<section id="dashboard">
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top"><span>Total Students (dataset)</span><div class="stat-icon purple">♙</div></div><h2 id="totalStudents">—</h2><div class="stat-note">Synthetic sample dataset</div></div>
+<div class="stat-card"><div class="stat-top"><span>Low Risk</span><div class="stat-icon green">✓</div></div><h2 id="lowRiskCount">—</h2><div class="stat-note positive">Sample category count</div></div>
+<div class="stat-card"><div class="stat-top"><span>Medium Risk</span><div class="stat-icon orange">!</div></div><h2 id="mediumRiskCount">—</h2><div class="stat-note">Sample category count</div></div>
+<div class="stat-card"><div class="stat-top"><span>High Risk</span><div class="stat-icon red">⚠</div></div><h2 id="highRiskCount">—</h2><div class="stat-note negative">Sample category count</div></div>
+</div>
+<div class="charts-grid">
+<div class="card chart-card"><div class="card-heading"><div><h3>Academic Risk Distribution</h3><p>Categories in the sample dataset</p></div><span class="badge">Dataset</span></div><div class="risk-chart-wrapper"><div class="donut-chart" id="donutChart"><div class="donut-center"><strong id="chartTotal">—</strong><span>Students</span></div></div><div class="chart-legend"><div><span class="legend-dot green-dot"></span><span>Low Risk</span><strong id="legendLow">—</strong></div><div><span class="legend-dot orange-dot"></span><span>Medium Risk</span><strong id="legendMedium">—</strong></div><div><span class="legend-dot red-dot"></span><span>High Risk</span><strong id="legendHigh">—</strong></div></div></div></div>
+<div class="card insight-card" id="insights"><div class="card-heading"><div><h3>Academic Insights</h3><p>Supportive follow-up ideas</p></div><span class="insight-badge">✦ Insights</span></div><div class="insight-item"><div class="insight-symbol red-symbol">!</div><div><strong>Attendance</strong><p>Discuss attendance barriers and available supports where attendance is low.</p></div></div><div class="insight-item"><div class="insight-symbol orange-symbol">↗</div><div><strong>Assessment</strong><p>Review internal marks, assignments, and exam performance for learning gaps.</p></div></div><div class="insight-item"><div class="insight-symbol green-symbol">✓</div><div><strong>Early support</strong><p>Predictions are prompts for conversation, not labels or final judgments.</p></div></div></div>
+</div>
+</section>
+<section class="card prediction-section" id="prediction"><div class="section-heading"><div><h2>Student Risk Prediction</h2><p>Send academic indicators to the trained Decision Tree API.</p></div><span class="model-badge">🌳 Flask + Decision Tree</span></div>
+<form id="predictionForm"><div class="form-grid">
+<div class="form-group"><label for="studentName">Student Name</label><input id="studentName" placeholder="Enter student name" required></div>
+<div class="form-group"><label for="studentId">Student ID</label><input id="studentId" placeholder="e.g. STU-101" required></div>
+<div class="form-group"><label for="attendance">Attendance (%)</label><input type="number" id="attendance" min="0" max="100" placeholder="0 - 100" required></div>
+<div class="form-group"><label for="internalMarks">Internal Assessment Marks (%)</label><input type="number" id="internalMarks" min="0" max="100" placeholder="0 - 100" required></div>
+<div class="form-group"><label for="assignment">Assignment Performance (%)</label><input type="number" id="assignment" min="0" max="100" placeholder="0 - 100" required></div>
+<div class="form-group"><label for="previousExam">Previous Exam Score (%)</label><input type="number" id="previousExam" min="0" max="100" placeholder="0 - 100" required></div>
+</div><div class="form-actions"><button type="reset" class="btn-secondary">Reset Form</button><button type="submit" class="btn-primary" id="predictBtn">✦ Predict Academic Risk</button></div></form>
+<div id="predictionResult" class="result-box hidden"><div class="result-header"><div><span class="result-label">Prediction Result</span><h2 id="resultName">Student Name</h2></div><span id="riskBadge" class="risk-badge">Risk</span></div><div class="result-grid"><div class="result-metric"><span>Attendance</span><strong id="resultAttendance">—</strong></div><div class="result-metric"><span>Internal Marks</span><strong id="resultInternal">—</strong></div><div class="result-metric"><span>Assignments</span><strong id="resultAssignment">—</strong></div><div class="result-metric"><span>Previous Exam</span><strong id="resultExam">—</strong></div></div><div class="result-explanation"><h3>Model Output & Recommendation</h3><p id="resultExplanation"></p><p id="confidenceText" class="confidence"></p><ul id="recommendations"></ul><small id="disclaimer"></small></div><button id="addRecordBtn" class="btn-primary add-record-btn">＋ Add to Student Records</button></div>
+</section>
+<section class="card records-section" id="students"><div class="section-heading"><div><h2>Student Records</h2><p>Profiles analyzed in this browser session</p></div><div class="record-count" id="recordCount">0 Records</div></div><div class="table-wrapper"><table><thead><tr><th>Student</th><th>ID</th><th>Attendance</th><th>Internal</th><th>Assignment</th><th>Exam</th><th>Risk Category</th><th>Confidence</th></tr></thead><tbody id="recordsTable"><tr class="empty-row"><td colspan="8">No predictions saved yet. Run a prediction to get started.</td></tr></tbody></table></div></section>
+<section class="card metrics-section" id="metrics"><div class="section-heading"><div><h2>Model Evaluation</h2><p>Test-set metrics calculated from the sample synthetic dataset.</p></div><button id="refreshMetrics" class="btn-secondary">Refresh Metrics</button></div><div class="metric-cards"><div class="metric-card"><span>Accuracy</span><strong id="metricAccuracy">—</strong></div><div class="metric-card"><span>Macro Precision</span><strong id="metricPrecision">—</strong></div><div class="metric-card"><span>Macro Recall</span><strong id="metricRecall">—</strong></div><div class="metric-card"><span>Macro F1</span><strong id="metricF1">—</strong></div></div><div id="confusionMatrix" class="matrix-wrap"></div><p class="metrics-note" id="metricsNote"></p></section>
+<footer><p>EduRisk Academic Intelligence System</p><span>Demo with synthetic dataset — use for supportive review only.</span></footer>
+</main></div>
+<script src="/static/script.js"></script>
+</body></html>
