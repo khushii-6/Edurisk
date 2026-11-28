@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "decision_tree_model.joblib"
 DATA_PATH = ROOT / "student_dataset.csv"
 
-app = Flask(__name__, static_folder="static", static_url_path="/static")
+app = Flask(__name__, static_folder=None)
 
 FEATURES = [
     "attendance",
@@ -28,7 +28,14 @@ model = load_model()
 
 @app.route("/")
 def home():
-    return send_from_directory(ROOT / "static", "index.html")
+    return send_from_directory(ROOT, "index.html")
+
+@app.route("/static/<filename>")
+def frontend_files(filename):
+    if filename not in ["style.css", "script.js"]:
+        return "Not Found", 404
+
+    return send_from_directory(ROOT, filename)
 
 @app.route("/api/health")
 def health():
