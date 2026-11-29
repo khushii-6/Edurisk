@@ -1,4 +1,3 @@
-
 // EduRisk frontend: Flask + Decision Tree academic risk prediction
 
 let studentRecords = [];
