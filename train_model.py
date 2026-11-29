@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import pandas as pd
 import joblib
@@ -35,8 +36,8 @@ def load_dataset():
             "student_dataset.csv was not found in the repository."
         )
 
-    # UCI Student Performance CSV uses semicolon separators
-    data = pd.read_csv(DATA_PATH, sep=";")
+    # Automatically detect CSV separator (comma or semicolon)
+    data = pd.read_csv(DATA_PATH, sep=None, engine="python")
 
     required_columns = FEATURES + ["G3"]
 
@@ -124,7 +125,7 @@ def train():
     print("\nConfusion Matrix:")
     print(confusion_matrix(y_test, y_pred, labels=LABELS))
 
-    # Train final model on the full genuine dataset for website use
+    # Train final model on the full dataset for website use
     final_model = create_model()
     final_model.fit(X, y)
 
