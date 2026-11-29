@@ -10,25 +10,31 @@ DATA_PATH = ROOT / "student_dataset.csv"
 app = Flask(__name__, static_folder=None)
 
 FEATURES = [
-    "attendance",
-    "internal_marks",
-    "assignment_performance",
-    "previous_exam_score",
+    "G1",
+    "G2",
+    "absences",
+    "studytime",
+    "failures"
 ]
+
 LABELS = ["Low Risk", "Medium Risk", "High Risk"]
+
 
 def load_model():
     if not MODEL_PATH.exists():
-        # Automatically train the model on the included synthetic demonstration dataset.
         from train_model import train
         train()
+
     return joblib.load(MODEL_PATH)
 
+
 model = load_model()
+
 
 @app.route("/")
 def home():
     return send_from_directory(ROOT, "index.html")
+
 
 @app.route("/static/<filename>")
 def frontend_files(filename):
@@ -37,65 +43,110 @@ def frontend_files(filename):
 
     return send_from_directory(ROOT, filename)
 
+
 @app.route("/api/health")
 def health():
-    return jsonify({"status": "ok", "model": "Decision Tree Classifier"})
+    return jsonify({
+        "status": "ok",
+        "model": "Decision Tree Classifier",
+        "dataset": "UCI Student Performance Dataset"
+    })
+
 
 @app.route("/api/predict", methods=["POST"])
 def predict():
     payload = request.get_json(silent=True) or {}
-    try:
-        row = {feature: float(payload[feature]) for feature in FEATURES}
-    except (KeyError, TypeError, ValueError):
-        return jsonify({"error": "Please provide all four numeric academic indicators."}), 400
 
-    if any(not 0 <= value <= 100 for value in row.values()):
-        return jsonify({"error": "All academic indicators must be between 0 and 100."}), 400
+    try:
+        row = {
+            "G1": float(payload["G1"]),
+            "G2": float(payload["G2"]),
+            "absences": float(payload["absences"]),
+            "studytim  "failures": float(payload["failures"])
+        }
+    except (KeyError, TypeError, ValueError):
+        return jsonify({
+            "error": "Please provide all five valid numeric inputs."
+        }), 400
+
+    # Validate ranges
+    if not 0 <= row["G1"] <= 20:
+        return jsonify({"error": "G1 must be between 0 and 20."}), 400
+
+    if not 0 <= row["G2"] <= 20:
+        return jsonify({"error": "G2 must be between 0 and 20."}), 400
+
+    if row["absences"] < 0:
+        return jsonify({"error": "Absences cannot be negative."}), 400
+
+    if row["studytime"] not in [1, 2, 3, 4]:
+        return jsonify({
+            "error": "Study time must be a category from 1 to 4."
+        }), 400
+
+    if row["failures"] < 0 or not row["failures"].is_integer():
+        return jsonify({
+            "error": "Failures must be a non-negative whole number."
+        }), 400
+
+    if not row["absences"].is_integer():
+        return jsonify({
+            "error": "Absences must be a whole number."
+        }), 400
 
     frame = pd.DataFrame([row], columns=FEATURES)
+
     prediction = str(model.predict(frame)[0])
     probabilities = model.predict_proba(frame)[0]
-    confidence = float(max(probabilities))
-    average = (row["internal_marks"] + row["assignment_performance"] + row["previous_exam_score"]) / 3
+    confidence = float(max(probabilities)) * 100
 
     recommendations = {
         "Low Risk": [
             "Continue regular academic monitoring.",
-            "Encourage consistent attendance and assignment completion.",
-            "Offer enrichment or peer-learning opportunities."
+            "Encourage consistent study habits.",
+            "Offer enrichment and learning opportunities."
         ],
         "Medium Risk": [
-            "Review weaker assessment areas with the student.",
-            "Monitor attendance and assignment completion.",
-            "Consider tutoring or a check-in with an academic advisor."
+            "Review topics where the student needs additional support.",
+            "Encourage consistent attendance and study routines.",
+            "Consider tutoring or an academic advisor check-in."
         ],
         "High Risk": [
             "Arrange a supportive academic check-in.",
-            "Identify attendance or learning barriers collaboratively.",
-            "Discuss appropriate tutoring, resources, or accommodations."
+            "Discuss learning barriers and support needs.",
+            "Consider tutoring or appropriate academic resources."
         ]
     }
 
     return jsonify({
         "risk_category": prediction,
-        "confidence": round(confidence * 100, 1),
-        "average_assessment": round(average, 1),
+        "confidence": round(confidence, 1),
         "recommendations": recommendations[prediction],
-        "disclaimer": "Demo model trained on synthetic data. Predictions are indicators for supportive review, not definitive judgments."
+        "disclaimer": (
+            "Risk categories are derived from project-defined grade "
+            "thresholds and model predictions. They are indicators for "
+            "supportive review, not definitive judgments about students."
+        )
     })
+
 
 @app.route("/api/metrics")
 def metrics():
     from train_model import evaluate
     return jsonify(evaluate())
 
+
 @app.route("/api/dashboard")
 def dashboard():
     if not DATA_PATH.exists():
         return jsonify({"error": "Dataset file not found"}), 500
-    df = pd.read_csv(DATA_PATH)
-    counts = df["risk_category"].value_counts().to_dict()
-    total = int(len(df))
+
+    from train_model import load_dataset
+
+    data = load_dataset()
+    counts = data["risk_category"].value_counts().to_dict()
+    total = int(len(data))
+
     return jsonify({
         "total_students": total,
         "risk_counts": {
@@ -104,6 +155,7 @@ def dashboard():
             "High Risk": int(counts.get("High Risk", 0))
         }
     })
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
