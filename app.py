@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify, send_from_directory
 from pathlib import Path
 import joblib
@@ -62,41 +63,44 @@ def predict():
             "G1": float(payload["G1"]),
             "G2": float(payload["G2"]),
             "absences": float(payload["absences"]),
-            "studytim  "failures": float(payload["failures"])
+            "studytime": float(payload["studytime"]),
+            "failures": float(payload["failures"])
         }
+
     except (KeyError, TypeError, ValueError):
         return jsonify({
             "error": "Please provide all five valid numeric inputs."
         }), 400
 
-    # Validate ranges
+    # Validate grade ranges
     if not 0 <= row["G1"] <= 20:
         return jsonify({"error": "G1 must be between 0 and 20."}), 400
 
     if not 0 <= row["G2"] <= 20:
         return jsonify({"error": "G2 must be between 0 and 20."}), 400
 
-    if row["absences"] < 0:
-        return jsonify({"error": "Absences cannot be negative."}), 400
+    # Validate absences
+    if row["absences"] < 0 or not row["absences"].is_integer():
+        return jsonify({
+            "error": "Absences must be a non-negative whole number."
+        }), 400
 
+    # Validate studytime
     if row["studytime"] not in [1, 2, 3, 4]:
         return jsonify({
             "error": "Study time must be a category from 1 to 4."
         }), 400
 
+    # Validate failures
     if row["failures"] < 0 or not row["failures"].is_integer():
         return jsonify({
             "error": "Failures must be a non-negative whole number."
         }), 400
 
-    if not row["absences"].is_integer():
-        return jsonify({
-            "error": "Absences must be a whole number."
-        }), 400
-
     frame = pd.DataFrame([row], columns=FEATURES)
 
     prediction = str(model.predict(frame)[0])
+
     probabilities = model.predict_proba(frame)[0]
     confidence = float(max(probabilities)) * 100
 
@@ -118,14 +122,23 @@ def predict():
         ]
     }
 
+    explanation = (
+        f"The Decision Tree model classified this profile as {prediction} "
+        "based on the five academic indicators provided."
+    )
+
     return jsonify({
         "risk_category": prediction,
         "confidence": round(confidence, 1),
-        "recommendations": recommendations[prediction],
+        "explanation": explanation,
+        "recommendations": recommendations.get(
+            prediction,
+            ["Review the prediction with an academic support professional."]
+        ),
         "disclaimer": (
-            "Risk categories are derived from project-defined grade "
-            "thresholds and model predictions. They are indicators for "
-            "supportive review, not definitive judgments about students."
+            "Risk categories are based on project-defined grade thresholds "
+            "and model predictions. They are indicators for supportive review, "
+            "not definitive judgments about students."
         )
     })
 
